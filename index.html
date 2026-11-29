@@ -223,7 +223,13 @@
   // Absage über den Link aus der Mail: ?absagen=<ID>&t=<Token>
   if (P.get('absagen')) {
     $('banner').innerHTML = '<div class="banner">Dein Termin wird abgesagt …</div>';
+    var fertig = false;
+    laden(); // Ersatztermine sofort zeigen, Absage läuft parallel
+    setTimeout(function () {
+      if (!fertig) $('banner').innerHTML = '<div class="banner"><b>Deine Absage ist angekommen</b> und wird gerade verarbeitet – das kann einen Moment dauern.<br>Schade! Such dir hier direkt einen Ersatztermin aus 👇</div>';
+    }, 6000);
     senden({ action: 'absagen', id: P.get('absagen'), t: P.get('t') || '' }).then(function (r) {
+      fertig = true;
       if (r.ok) {
         if (r.lead && !LEAD_ID) LEAD_ID = r.lead;
         $('banner').innerHTML = '<div class="banner">' + (r.schonAbgesagt ? 'Dieser Termin war bereits abgesagt.' : '<b>Absage erfolgreich.</b> Dein Termin am ' + esc(r.zeit) + ' ist storniert.') +
@@ -232,8 +238,8 @@
         $('banner').innerHTML = '<div class="banner">Der Termin wurde nicht gefunden – vielleicht ist er schon abgesagt. Du kannst dir hier einfach einen neuen aussuchen.</div>';
       }
     }).catch(function () {
-      $('banner').innerHTML = '<div class="banner">Die Absage konnte gerade nicht verarbeitet werden – bitte lad die Seite neu. ' + KONTAKT + '</div>';
-    }).then(laden);
+      if (!fertig) $('banner').innerHTML = '<div class="banner">Die Absage konnte gerade nicht bestätigt werden – bitte öffne den Link aus der Mail nochmal. ' + KONTAKT + '</div>';
+    });
   } else {
     laden();
   }
