@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Termin buchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F3EFE8; --card:#FFFFFF; --line:#E2DBD0; --text:#1E1E1E; --sub:#4A4A45; --muted:#6E6A63; --a:#1F4D3A; --onA:#F3EFE8; --in:#FBF9F5; }
+  body.auto { --bg:#0E1621; --card:#16212E; --line:#263445; --text:#F2F5F8; --sub:#C9D3DD; --muted:#8FA1B3; --a:#7FD3F2; --onA:#0E1621; --in:#0E1621; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: Inter, -apple-system, Segoe UI, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width:1040px; margin:0 auto; padding:28px 20px 48px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:40px; }
+  header img { width:44px; height:44px; display:block; }
+  body.auto header img { border-radius:50%; }
+  .brand { font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:22px; letter-spacing:.2px; }
+  .grid { display:grid; grid-template-columns: minmax(0,1fr); gap:32px; align-items:start; }
+  .grid > * { min-width:0; }
+  @media (min-width: 900px) { .grid { grid-template-columns: minmax(0,0.9fr) minmax(0,1.1fr); gap:48px; } .info { padding-top:24px; } }
+  h1 { font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:clamp(30px, 5vw, 42px); line-height:1.08; margin:0 0 16px; text-wrap:balance; }
+  .intro { font-size:17px; line-height:1.55; color:var(--sub); margin:0 0 24px; }
+  .punkte { list-style:none; padding:0; margin:0 0 24px; display:flex; flex-direction:column; gap:12px; }
+  .punkte li { display:flex; gap:12px; align-items:flex-start; font-size:15px; line-height:1.45; }
+  .punkte svg { flex:0 0 auto; margin-top:1px; }
+  .meta { display:flex; gap:18px; flex-wrap:wrap; font-size:14px; color:var(--muted); }
+  .meta span { display:flex; align-items:center; gap:6px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; }
+  .schritt { font-size:13px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
+  .tage { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin; }
+  .tag { flex:0 0 auto; min-width:64px; padding:10px 8px; border:1px solid var(--line); border-radius:12px; background:transparent; color:var(--text); cursor:pointer; text-align:center; font:inherit; }
+  .tag b { display:block; font-family:'Space Grotesk', sans-serif; font-size:20px; margin-top:2px; }
+  .tag small { font-size:12px; color:var(--muted); }
+  .tag[aria-pressed="true"] { background:var(--a); border-color:var(--a); color:var(--onA); }
+  .tag[aria-pressed="true"] small { color:var(--onA); opacity:.8; }
+  .zeiten { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:8px; margin:0 0 4px; }
+  .zeit { padding:12px 0; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--text); cursor:pointer; font:inherit; font-weight:500; }
+  .zeit:hover, .tag:hover { border-color:var(--a); }
+  .zeit[aria-pressed="true"] { background:var(--a); border-color:var(--a); color:var(--onA); font-weight:600; }
+  #form { display:none; margin-top:24px; padding-top:24px; border-top:1px solid var(--line); }
+  .gewaehlt { font-size:15px; margin:0 0 16px; }
+  .gewaehlt b { color:var(--a); }
+  .felder { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .felder .voll { grid-column:1 / -1; }
+  @media (max-width: 520px) { .felder { grid-template-columns:1fr; } }
+  label { display:block; font-size:13px; font-weight:500; color:var(--sub); margin-bottom:6px; }
+  input, textarea { width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--in); color:var(--text); font:inherit; font-size:16px; }
+  input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--a); outline-offset:1px; }
+  .btn { width:100%; padding:15px; border:0; border-radius:12px; background:var(--a); color:var(--onA); font-family:'Space Grotesk', sans-serif; font-size:17px; font-weight:700; cursor:pointer; margin-top:18px; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .hinweis { color:var(--muted); font-size:12px; line-height:1.5; margin-top:12px; }
+  .fehler { color:#D9534F; font-size:14px; margin-top:10px; line-height:1.5; }
+  .fehler a { color:inherit; }
+  .laden { color:var(--muted); font-size:15px; }
+  .ok { text-align:center; padding:24px 8px; }
+  .ok h2 { font-family:'Space Grotesk', sans-serif; font-size:28px; margin:16px 0 8px; }
+  .ok p { color:var(--sub); line-height:1.55; margin:6px 0; }
+  .spam { margin:16px auto 0; max-width:420px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-size:14px; color:var(--sub); line-height:1.5; }
+  .banner { border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:20px; line-height:1.5; }
+  .banner b { color:var(--a); }
+  footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img id="logo" alt="" hidden>
+    <div class="brand" id="brand"></div>
+  </header>
+
+  <div class="grid">
+    <section class="info">
+      <h1>Dein Reel ist fertig – lass es uns zusammen anschauen.</h1>
+      <p class="intro" id="intro"></p>
+      <ul class="punkte" id="punkte"></ul>
+      <div class="meta">
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.5 V8 L10.5 9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>15 Minuten</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="9" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 7 L14.5 4.8 V11.2 L10.5 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Google Meet</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.3 L6.3 11.5 L13 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Kostenlos</span>
+      </div>
+    </section>
+
+    <section class="card" id="app" aria-live="polite">
+      <div id="banner"></div>
+      <p class="schritt">1 · Tag wählen</p>
+      <div id="laden" class="laden">Freie Termine werden geladen …</div>
+      <div class="tage" id="tage"></div>
+      <div id="zeitenBox" style="display:none">
+        <p class="schritt" style="margin-top:24px">2 · Uhrzeit wählen</p>
+        <div class="zeiten" id="zeiten"></div>
+      </div>
+      <div id="form">
+        <p class="schritt">3 · Deine Angaben</p>
+        <p class="gewaehlt">Termin: <b id="auswahl"></b></p>
+        <div class="felder">
+          <div><label for="name">Dein Name *</label><input id="name" autocomplete="name"></div>
+          <div><label for="firma">Firma</label><input id="firma" autocomplete="organization"></div>
+          <div><label for="email">Deine E-Mail *</label><input id="email" type="email" autocomplete="email"></div>
+          <div><label for="telefon">Telefon</label><input id="telefon" type="tel" autocomplete="tel"></div>
+          <div class="voll"><label for="objekt" id="objektLabel"></label><input id="objekt"></div>
+          <div class="voll"><label for="notiz">Etwas, das ich vorab wissen sollte? (optional)</label><textarea id="notiz" rows="3"></textarea></div>
+        </div>
+        <button class="btn" id="btn" type="button">Termin buchen</button>
+        <div class="hinweis">Du bekommst eine Bestätigung mit dem Meet-Link per Mail und eine Erinnerung am Vortag und am Termintag. Deine Angaben werden nur für den Termin gespeichert; absagen kannst du jederzeit über den Link in der Mail.</div>
+        <div class="fehler" id="fehler" role="alert"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span id="ki"></span>
+    <span><span id="brand2"></span> · Jona Bartenbach · <a id="insta" href="#"></a></span>
+  </footer>
+</div>
+
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbyX6Ms4H8I6-LRM3aIySoRsLCnSPkB195zsr1XbGSUifdix20AFRAysmbZ_--VZm6NP5w/exec';
+  var P = new URLSearchParams(location.search);
+  var MARKE = P.get('marke') === 'auto' ? 'auto' : 'immo';
+  var LEAD_ID = (P.get('lead') || '').toLowerCase().replace(/[^\w.-]/g, '');
+  var B = MARKE === 'auto' ? {
+    name: 'auto.inszeniert',
+    intro: 'Aus euren Inseratsbildern haben wir ein cinematisches Insta-Reel gemacht – gebaut, um Aufmerksamkeit zu holen und mehr Anfragen für eure Fahrzeuge zu bringen. In 15 Minuten zeig ich dir das Ergebnis und wie ihr damit dauerhaft mehr Sichtbarkeit bekommt.',
+    objekt: 'Um welches Fahrzeug geht es? (optional)',
+    ki: 'Kulissen und Kamerafahrten sind KI-visualisiert und im Reel gekennzeichnet.'
+  } : {
+    name: 'immo.inszeniert',
+    intro: 'Aus euren Exposé-Bildern haben wir ein cinematisches Insta-Reel gemacht – gebaut, um Interessenten neugierig zu machen und mehr Anfragen für eure Objekte zu bringen. In 15 Minuten zeig ich dir das Ergebnis und wie ihr damit dauerhaft mehr Sichtbarkeit bekommt.',
+    objekt: 'Um welches Objekt geht es? (optional)',
+    ki: 'Die Reels entstehen KI-gestützt aus euren Originalfotos und sind entsprechend gekennzeichnet.'
+  };
+  var PUNKTE = ['Dein Reel gemeinsam anschauen', 'Wie ihr damit mehr Reichweite und Anfragen bekommt', 'Kostenlos und unverbindlich – einfach Link anklicken, nichts installieren'];
+  var $ = function (id) { return document.getElementById(id); };
+  var KONTAKT = 'Schreib mir sonst einfach kurz per Instagram an <a href="https://instagram.com/' + B.name + '">@' + B.name + '</a>.';
+
+  if (MARKE === 'auto') document.body.className = 'auto';
+  document.title = B.name + ' – Termin buchen';
+  $('brand').textContent = $('brand2').textContent = B.name;
+  $('intro').textContent = B.intro;
+  $('objektLabel').textContent = B.objekt;
+  $('ki').textContent = B.ki;
+  $('insta').textContent = '@' + B.name; $('insta').href = 'https://instagram.com/' + B.name;
+  $('punkte').innerHTML = PUNKTE.map(function (t) {
+    return '<li><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="var(--a)" stroke-width="1.6"/><path d="M6 10.2 L8.8 13 L14 7.5" fill="none" stroke="var(--a)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + t + '</span></li>';
+  }).join('');
+
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function holen(params) {
+    var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    return fetch(API + '?api=1&' + q).then(function (r) { return r.json(); });
+  }
+  function senden(daten) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(daten) })
+      .then(function (r) { return r.json(); });
+  }
+
+  var tage = [], gewaehlt = null;
+  function monat(iso) { return ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'][+iso.slice(5, 7) - 1]; }
+  function zeigeTage(t) {
+    tage = t;
+    var l = $('laden');
+    if (!t.length) { l.textContent = 'Gerade sind keine Termine frei – schau bitte später nochmal vorbei.'; return; }
+    l.style.display = 'none';
+    $('tage').innerHTML = t.map(function (d, i) {
+      var p = d.label.split(', ');
+      return '<button type="button" class="tag" aria-pressed="false" data-i="' + i + '"><small>' + p[0] + '</small><b>' + p[1].slice(0, 2) + '</b><small>' + monat(d.datum) + '</small></button>';
+    }).join('');
+    tagW(0);
+  }
+  function tagW(i) {
+    document.querySelectorAll('.tag').forEach(function (e, j) { e.setAttribute('aria-pressed', i === j); });
+    $('zeitenBox').style.display = 'block';
+    $('zeiten').innerHTML = tage[i].slots.map(function (s) {
+      return '<button type="button" class="zeit" aria-pressed="false" data-iso="' + s.iso + '" data-txt="' + tage[i].label + ' um ' + s.zeit + ' Uhr">' + s.zeit + '</button>';
+    }).join('');
+    gewaehlt = null; $('form').style.display = 'none';
+  }
+  function zeitW(el) {
+    document.querySelectorAll('.zeit').forEach(function (e) { e.setAttribute('aria-pressed', 'false'); });
+    el.setAttribute('aria-pressed', 'true'); gewaehlt = el.dataset.iso;
+    $('auswahl').textContent = el.dataset.txt;
+    var f = $('form'); f.style.display = 'block';
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('tage').addEventListener('click', function (e) { var b = e.target.closest('.tag'); if (b) tagW(+b.dataset.i); });
+  $('zeiten').addEventListener('click', function (e) { var b = e.target.closest('.zeit'); if (b) zeitW(b); });
+
+  function laden() {
+    holen({ action: 'slots', marke: MARKE, lead: LEAD_ID }).then(function (r) {
+      if (!r.ok) throw new Error(r.error);
+      if (r.logo) { $('logo').src = r.logo; $('logo').alt = B.name + ' Logo'; $('logo').hidden = false; }
+      ['name', 'firma', 'email', 'objekt'].forEach(function (k) { if (r.lead && r.lead[k] && !$(k).value) $(k).value = r.lead[k]; });
+      zeigeTage(r.slots || []);
+    }).catch(function () {
+      $('laden').innerHTML = 'Die Termine konnten gerade nicht geladen werden – lad die Seite bitte neu. ' + KONTAKT;
+    });
+  }
+
+  $('btn').addEventListener('click', function () {
+    var v = function (k) { return $(k).value.trim(); };
+    var f = $('fehler'); f.textContent = '';
+    if (!gewaehlt) { f.textContent = 'Bitte wähle zuerst eine Uhrzeit.'; return; }
+    if (!v('name') || !/\S+@\S+\.\S+/.test(v('email'))) { f.textContent = 'Bitte gib deinen Namen und eine gültige E-Mail an.'; return; }
+    var btn = $('btn'); btn.disabled = true; btn.textContent = 'Wird gebucht …';
+    senden({ action: 'buchen', iso: gewaehlt, marke: MARKE, leadId: LEAD_ID, name: v('name'), firma: v('firma'), email: v('email'), telefon: v('telefon'), objekt: v('objekt'), notiz: v('notiz') })
+      .then(function (r) {
+        if (!r.ok) { f.textContent = r.error || 'Das hat nicht geklappt.'; btn.disabled = false; btn.textContent = 'Termin buchen'; if (/vergeben/.test(r.error || '')) laden(); return; }
+        $('app').innerHTML = '<div class="ok"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="var(--a)" stroke-width="3"/><path d="M17 28.5 L24.5 36 L39 20.5" fill="none" stroke="var(--a)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<h2>Termin bestätigt</h2><p><b>' + esc(r.zeit) + '</b></p><p>Die Bestätigung mit dem Google-Meet-Link ist unterwegs an <b>' + esc(v('email')) + '</b>.<br>Du wirst am Vortag und am Termintag erinnert.</p>' +
+          '<div class="spam">📬 Keine Mail da? Schau bitte auch in deinen <b>Spam-Ordner</b> – manchmal landet die Bestätigung dort.</div>' +
+          '<p style="margin-top:18px">Bis bald!<br>Jona · ' + B.name + '</p></div>';
+        $('app').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(function () {
+        f.innerHTML = 'Die Buchung konnte gerade nicht gesendet werden – bitte versuch es gleich nochmal. ' + KONTAKT;
+        btn.disabled = false; btn.textContent = 'Termin buchen';
+      });
+  });
+
+  // Absage über den Link aus der Mail: ?absagen=<ID>&t=<Token>
+  if (P.get('absagen')) {
+    $('banner').innerHTML = '<div class="banner">Dein Termin wird abgesagt …</div>';
+    senden({ action: 'absagen', id: P.get('absagen'), t: P.get('t') || '' }).then(function (r) {
+      if (r.ok) {
+        if (r.lead && !LEAD_ID) LEAD_ID = r.lead;
+        $('banner').innerHTML = '<div class="banner">' + (r.schonAbgesagt ? 'Dieser Termin war bereits abgesagt.' : '<b>Absage erfolgreich.</b> Dein Termin am ' + esc(r.zeit) + ' ist storniert.') +
+          '<br>Schade! Such dir hier direkt einen Ersatztermin aus 👇</div>';
+      } else {
+        $('banner').innerHTML = '<div class="banner">Der Termin wurde nicht gefunden – vielleicht ist er schon abgesagt. Du kannst dir hier einfach einen neuen aussuchen.</div>';
+      }
+    }).catch(function () {
+      $('banner').innerHTML = '<div class="banner">Die Absage konnte gerade nicht verarbeitet werden – bitte lad die Seite neu. ' + KONTAKT + '</div>';
+    }).then(laden);
+  } else {
+    laden();
+  }
+</script>
+</body>
+</html>
