@@ -73,7 +73,7 @@
 
   <div class="grid">
     <section class="info">
-      <h1>Dein Reel ist fertig – lass es uns zusammen anschauen.</h1>
+      <h1 id="titel">Dein Reel ist fertig – lass es uns zusammen anschauen.</h1>
       <p class="intro" id="intro"></p>
       <ul class="punkte" id="punkte"></ul>
       <div class="meta">
@@ -132,12 +132,18 @@
     objekt: 'Um welches Objekt geht es? (optional)',
     ki: 'Die Reels entstehen KI-gestützt aus euren Originalfotos und sind entsprechend gekennzeichnet.'
   };
-  var PUNKTE = ['Dein Reel gemeinsam anschauen', 'Wie ihr damit mehr Reichweite und Anfragen bekommt', 'Kostenlos und unverbindlich – einfach Link anklicken, nichts installieren'];
+  var DEMO = P.get('art') === 'demo';
+  if (DEMO && MARKE === 'auto') {
+    B.intro = 'In 15 Minuten zeig ich dir live, wie aus deinem Inserat ein cinematisches Reel wird: Link rein, Look wählen, fertig für Instagram, TikTok und Facebook.';
+    B.titel = 'Demo buchen – 15 Minuten, live mit deinem Auto.';
+  }
+  var PUNKTE = DEMO ? ['Live: aus deinem Inserat-Link wird ein Reel', 'Looks, Szenen und Endkarten in deinem Design', 'Kostenlos und unverbindlich – einfach Link anklicken, nichts installieren'] : ['Dein Reel gemeinsam anschauen', 'Wie ihr damit mehr Reichweite und Anfragen bekommt', 'Kostenlos und unverbindlich – einfach Link anklicken, nichts installieren'];
   var $ = function (id) { return document.getElementById(id); };
   var KONTAKT = 'Schreib mir sonst einfach kurz per Instagram an <a href="https://instagram.com/' + B.name + '">@' + B.name + '</a>.';
 
   if (MARKE === 'auto') document.body.className = 'auto';
-  document.title = B.name + ' – Termin buchen';
+  document.title = B.name + (DEMO ? ' – Demo buchen' : ' – Termin buchen');
+  if (B.titel) $('titel').textContent = B.titel;
   $('brand').textContent = $('brand2').textContent = B.name;
   $('intro').textContent = B.intro;
   $('objektLabel').textContent = B.objekt;
@@ -205,7 +211,7 @@
     if (!gewaehlt) { f.textContent = 'Bitte wähle zuerst eine Uhrzeit.'; return; }
     if (!v('name') || !/\S+@\S+\.\S+/.test(v('email'))) { f.textContent = 'Bitte gib deinen Namen und eine gültige E-Mail an.'; return; }
     var btn = $('btn'); btn.disabled = true; btn.textContent = 'Wird gebucht …';
-    senden({ action: 'buchen', iso: gewaehlt, marke: MARKE, leadId: LEAD_ID, name: v('name'), firma: v('firma'), email: v('email'), telefon: v('telefon'), objekt: v('objekt'), notiz: v('notiz') })
+    senden({ action: 'buchen', iso: gewaehlt, marke: MARKE, leadId: LEAD_ID, name: v('name'), firma: v('firma'), email: v('email'), telefon: v('telefon'), objekt: v('objekt'), notiz: (DEMO ? '[Demo 15 Min] ' : '') + v('notiz') })
       .then(function (r) {
         if (!r.ok) { f.textContent = r.error || 'Das hat nicht geklappt.'; btn.disabled = false; btn.textContent = 'Termin buchen'; if (/vergeben/.test(r.error || '')) laden(); return; }
         $('app').innerHTML = '<div class="ok"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="var(--a)" stroke-width="3"/><path d="M17 28.5 L24.5 36 L39 20.5" fill="none" stroke="var(--a)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
